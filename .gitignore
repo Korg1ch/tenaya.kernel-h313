@@ -1,0 +1,10 @@
+*.img
+*.bin
+*.fex
+*.dtb
+*.dts
+*.tar.gz
+stock_kallsyms.txt
+out/
+out_v*/
+ksrc/

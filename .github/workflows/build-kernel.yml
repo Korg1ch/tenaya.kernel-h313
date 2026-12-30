@@ -1,0 +1,177 @@
+name: Build H313 Kernel (4.9.170)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    env:
+      CCACHE_DIR: /tmp/ccache
+      CCACHE_MAXSIZE: 1G
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq ccache bc bison flex libssl-dev libelf-dev lz4 device-tree-compiler cpio python3 wget
+
+      - name: Restore AOSP GCC 4.9 aarch64 toolchain cache
+        id: cache-tc
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/aosp-gcc49
+          key: aosp-gcc-4.9-aarch64-v1
+
+      - name: Download AOSP GCC 4.9 aarch64 toolchain
+        if: steps.cache-tc.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p /tmp/aosp-gcc49
+          wget -q "https://android.googlesource.com/platform/prebuilts/gcc/linux-x86/aarch64/aarch64-linux-android-4.9/+archive/refs/heads/pie-release.tar.gz" -O /tmp/tc.tar.gz
+          tar -xzf /tmp/tc.tar.gz -C /tmp/aosp-gcc49
+          rm -f /tmp/tc.tar.gz
+          /tmp/aosp-gcc49/bin/aarch64-linux-android-gcc --version
+
+      - name: Save AOSP GCC 4.9 toolchain cache
+        if: steps.cache-tc.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/aosp-gcc49
+          key: aosp-gcc-4.9-aarch64-v1
+
+      - name: Restore ccache
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/ccache
+          key: h313-gcc49-ccache-${{ github.sha }}
+          restore-keys: |
+            h313-gcc49-ccache-
+
+      - name: Clone Allwinner sun50iw9 4.9.170 BSP kernel
+        run: |
+          git clone --depth=1 -b orange-pi-4.9-sun50iw9 https://github.com/orangepi-xunlong/linux-orangepi.git ksrc
+
+      - name: Configure and patch kernel
+        run: |
+          python3 scripts/apply_patches.py ksrc
+          cd ksrc
+          export ARCH=arm64
+          export CROSS_COMPILE=/tmp/aosp-gcc49/bin/aarch64-linux-android-
+          make CC="ccache /tmp/aosp-gcc49/bin/aarch64-linux-android-gcc" sun50iw9p1smp_h616_android_defconfig
+          scripts/kconfig/merge_config.sh -m .config ../lobotomy.config
+          make CC="ccache /tmp/aosp-gcc49/bin/aarch64-linux-android-gcc" olddefconfig
+          echo "=== Key merged options ==="
+          grep -E 'CONFIG_SUNXI_EPHY|CONFIG_SCHED_TUNE|CONFIG_CRYPTO_AES_ARM64_CE|CONFIG_NETFILTER_XT_TARGET_TPROXY|CONFIG_USB_RTL8152|CONFIG_BT_HCIBTUSB|CONFIG_USB_CONFIGFS_F_HID|CONFIG_BTRFS_FS|CONFIG_NFC|CONFIG_W1=|CONFIG_CAN=|CONFIG_LIRC|CONFIG_LOCALVERSION' .config || true
+
+      - name: Build Image, in-tree modules and Android Mali-G31 module
+        run: |
+          cd ksrc
+          export ARCH=arm64
+          export CROSS_COMPILE=/tmp/aosp-gcc49/bin/aarch64-linux-android-
+          NPROC=$(nproc)
+          make -j"$NPROC" CC="ccache /tmp/aosp-gcc49/bin/aarch64-linux-android-gcc" KCFLAGS="-mcpu=cortex-a53" Image modules
+
+          # Build Mali-G31 (mali_kbase.ko) using its native Kbuild for Android/sunxi
+          make -j"$NPROC" -C modules/gpu/mali-bifrost/driver/drivers/gpu/arm/midgard \
+            KDIR="$(pwd)" ARCH=arm64 CROSS_COMPILE="$CROSS_COMPILE" \
+            CC="ccache /tmp/aosp-gcc49/bin/aarch64-linux-android-gcc"
+
+          mkdir -p ../out/modules ../out/extra_modules
+          cp arch/arm64/boot/Image ../out/Image
+          cp System.map ../out/System.map
+          cp .config ../out/kernel.config
+          find . -name '*.ko' -exec cp {} ../out/modules/ \;
+
+      - name: Build out-of-tree Wi-Fi (Archer T2U Plus 8821au, 88x2bu, 8821cu) and exFAT modules
+        run: |
+          KDIR="$(pwd)/ksrc"
+          export ARCH=arm64
+          export CROSS_COMPILE=/tmp/aosp-gcc49/bin/aarch64-linux-android-
+          export CC="ccache /tmp/aosp-gcc49/bin/aarch64-linux-android-gcc"
+          NPROC=$(nproc)
+
+          build_rtw() {
+            local REPO="$1"
+            local DIR="$2"
+            local MOD="$3"
+            local REQ="$4"
+            echo "=== Building $MOD from $REPO ==="
+            git clone --depth=1 "https://github.com/${REPO}.git" "$DIR"
+            sed -i 's/^CONFIG_PLATFORM_AUTODETECT = y/CONFIG_PLATFORM_AUTODETECT = n/' "$DIR/Makefile" || true
+            sed -i 's/^CONFIG_PLATFORM_I386_PC = n/CONFIG_PLATFORM_I386_PC = y/' "$DIR/Makefile" || true
+            if make -j"$NPROC" -C "$DIR" ARCH=arm64 CROSS_COMPILE="$CROSS_COMPILE" KSRC="$KDIR" KVER=4.9.170 USER_EXTRA_CFLAGS="-Wno-error"; then
+              cp "$DIR/${MOD}.ko" "out/extra_modules/${MOD}.ko"
+              echo "[OK] Built ${MOD}.ko"
+            else
+              echo "[WARN] Failed to build ${MOD}.ko"
+              [ "$REQ" = "required" ] && exit 1 || true
+            fi
+          }
+
+          # TP-Link Archer T2U Plus (2357:0120, RTL8821AU) + monitor/injection
+          build_rtw "morrownr/8821au-20210708" "oot_8821au" "8821au" "required"
+          # Bonus popular AC USB Wi-Fi dongles
+          build_rtw "morrownr/88x2bu-20210702" "oot_88x2bu" "88x2bu" "optional"
+          build_rtw "morrownr/8821cu-20210916" "oot_8821cu" "8821cu" "optional"
+
+          # Native kernel exFAT (non-FUSE)
+          echo "=== Building exfat.ko from dorimanx/exfat-nofuse ==="
+          git clone --depth=1 https://github.com/dorimanx/exfat-nofuse.git oot_exfat
+          if make -j"$NPROC" -C "$KDIR" M="$(pwd)/oot_exfat" CONFIG_EXFAT_FS=m ARCH=arm64 CROSS_COMPILE="$CROSS_COMPILE" modules && [ -f oot_exfat/exfat.ko ]; then
+            cp oot_exfat/exfat.ko out/extra_modules/exfat.ko
+            echo "[OK] Built exfat.ko"
+          else
+            echo "[WARN] exfat-nofuse failed to build (non-fatal)"
+          fi
+
+          /tmp/aosp-gcc49/bin/aarch64-linux-android-strip --strip-unneeded out/modules/*.ko out/extra_modules/*.ko 2>/dev/null || true
+          ccache -s || true
+
+      - name: Save ccache always
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/ccache
+          key: h313-gcc49-ccache-${{ github.sha }}
+
+      - name: Verify Image banner, size (<27MB for 32MB boot partition) and module vermagic
+        run: |
+          ls -lh out/Image out/modules/mali_kbase.ko out/modules/xr819.ko out/extra_modules/
+          echo "In-tree modules: $(ls out/modules/*.ko 2>/dev/null | wc -l)"
+          echo "Out-of-tree modules: $(ls out/extra_modules/*.ko 2>/dev/null | wc -l)"
+          IMG_SZ=$(stat -c%s out/Image)
+          echo "Image size: $IMG_SZ bytes"
+          if [ "$IMG_SZ" -gt 27262976 ]; then
+            echo "ERROR: Image exceeds 26MB safe budget for 32MB boot partition!"
+            exit 1
+          fi
+          BANNER=$(strings out/Image | grep '^Linux version ' | head -n1)
+          echo "Kernel banner: $BANNER"
+          echo "$BANNER" | grep -q '^Linux version 4\.9\.170 '
+          for m in out/modules/mali_kbase.ko out/modules/xr819.ko out/extra_modules/8821au.ko; do
+            VM=$(strings "$m" | grep '^vermagic=' | head -n1)
+            echo "$m -> $VM"
+            echo "$VM" | grep -q 'vermagic=4\.9\.170 SMP preempt mod_unload modversions aarch64'
+          done
+
+      - name: Package kernel tarball
+        run: |
+          tar -czf x96q-lobotomy-4.9.170.tar.gz -C out .
+          ls -lh x96q-lobotomy-4.9.170.tar.gz
+
+      - name: Publish to GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete latest --yes 2>/dev/null || true
+          git push origin :refs/tags/latest 2>/dev/null || true
+          gh release create latest x96q-lobotomy-4.9.170.tar.gz \
+            --title "x96q-lobotomy (Linux 4.9.170 arm64, Allwinner H313)" \
+            --notes "Mega-kernel v4 from ${{ github.sha }}: Official H313 AC300 EPHY LAN, Archer T2U Plus (8821au), Flipper/NetHunter/Desktop Linux/All FS/BT/USB-LAN/Xray TPROXY"
