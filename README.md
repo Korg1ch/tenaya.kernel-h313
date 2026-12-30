@@ -1,13 +1,72 @@
 # x96q-lobotomy
 
+<!-- Core & CI -->
 [![Build](https://img.shields.io/github/actions/workflow/status/Korg1ch/x96q-lobotomy/build-kernel.yml?style=flat-square&label=build&labelColor=1D1B20)](https://github.com/Korg1ch/x96q-lobotomy/actions)
 [![Release](https://img.shields.io/github/v/release/Korg1ch/x96q-lobotomy?include_prereleases&style=flat-square&label=release&labelColor=1D1B20&color=73DC91)](https://github.com/Korg1ch/x96q-lobotomy/releases)
-[![Kernel](https://img.shields.io/badge/Linux-4.9.170_arm64-3DDC84?style=flat-square&labelColor=1D1B20)](https://github.com/Korg1ch/x96q-lobotomy)
-[![SoC](https://img.shields.io/badge/Allwinner-H313_%2F_sun50iw9p1-73DC91?style=flat-square&labelColor=1D1B20)](https://github.com/Korg1ch/x96q-lobotomy)
-[![CPU](https://img.shields.io/badge/CPU-312--1512_MHz-E0A96D?style=flat-square&labelColor=1D1B20)](#cpu--gpu-frequency-tables)
-[![GPU](https://img.shields.io/badge/Mali--G31-312--700_MHz-E0A96D?style=flat-square&labelColor=1D1B20)](#cpu--gpu-frequency-tables)
-[![Toolchain](https://img.shields.io/badge/toolchain-AOSP_GCC_4.9-6C9BCF?style=flat-square&labelColor=1D1B20)](#build)
+[![Stars](https://img.shields.io/github/stars/Korg1ch/x96q-lobotomy?style=flat-square&labelColor=1D1B20&color=E0A96D)](https://github.com/Korg1ch/x96q-lobotomy/stargazers)
+[![Last Commit](https://img.shields.io/github/last-commit/Korg1ch/x96q-lobotomy?style=flat-square&labelColor=1D1B20&color=6C9BCF)](https://github.com/Korg1ch/x96q-lobotomy/commits/main)
 [![License](https://img.shields.io/badge/license-MIT_%2F_GPL--2.0-CCC2DC?style=flat-square&labelColor=1D1B20)](LICENSE)
+[![Linux](https://img.shields.io/badge/Linux-4.9.170-3DDC84?style=flat-square&labelColor=1D1B20)](https://github.com/Korg1ch/x96q-lobotomy)
+[![Arch](https://img.shields.io/badge/arch-arm64_%2F_AArch64-3DDC84?style=flat-square&labelColor=1D1B20)](https://github.com/Korg1ch/x96q-lobotomy)
+[![Vermagic](https://img.shields.io/badge/vermagic-4.9.170_exact-73DC91?style=flat-square&labelColor=1D1B20)](https://github.com/Korg1ch/x96q-lobotomy)
+[![Toolchain](https://img.shields.io/badge/toolchain-AOSP_GCC_4.9-6C9BCF?style=flat-square&labelColor=1D1B20)](#build)
+[![CFlags](https://img.shields.io/badge/KCFLAGS--mcpu%3Dcortex--a53-6C9BCF?style=flat-square&labelColor=1D1B20)](#build)
+
+<!-- SoC, Board & Clocks -->
+[![SoC](https://img.shields.io/badge/SoC-Allwinner_H313-E0A96D?style=flat-square&labelColor=1D1B20)](https://github.com/Korg1ch/x96q-lobotomy)
+[![Platform](https://img.shields.io/badge/platform-sun50iw9p1-E0A96D?style=flat-square&labelColor=1D1B20)](https://github.com/Korg1ch/x96q-lobotomy)
+[![Compat](https://img.shields.io/badge/compatible-H616_silicon-E0A96D?style=flat-square&labelColor=1D1B20)](https://github.com/Korg1ch/x96q-lobotomy)
+[![Board](https://img.shields.io/badge/tested-X96Q_%2F_ATOM--216AL-E0A96D?style=flat-square&labelColor=1D1B20)](https://github.com/Korg1ch/x96q-lobotomy)
+[![ROM](https://img.shields.io/badge/Android-10_%2F_slimBOXtv-3DDC84?style=flat-square&labelColor=1D1B20)](https://github.com/Korg1ch/x96q-lobotomy)
+[![Root](https://img.shields.io/badge/root-Magisk_ready-3DDC84?style=flat-square&labelColor=1D1B20)](#flashing--verification)
+[![PMIC](https://img.shields.io/badge/PMIC-AXP1530-E0A96D?style=flat-square&labelColor=1D1B20)](#cpu--gpu-frequency-tables)
+[![CPU](https://img.shields.io/badge/CPU-312--1512_MHz-FF7B72?style=flat-square&labelColor=1D1B20)](#cpu--gpu-frequency-tables)
+[![BootGov](https://img.shields.io/badge/boot_gov-performance_%40_1344_MHz-FF7B72?style=flat-square&labelColor=1D1B20)](#cpu--gpu-frequency-tables)
+[![GPU](https://img.shields.io/badge/Mali--G31_MP2-312--700_MHz-FF7B72?style=flat-square&labelColor=1D1B20)](#cpu--gpu-frequency-tables)
+[![GPU_JS](https://img.shields.io/badge/Mali_JS_slice-16_ms-FF7B72?style=flat-square&labelColor=1D1B20)](#cpu--gpu-frequency-tables)
+[![GPU_Poll](https://img.shields.io/badge/devfreq_poll-50_ms-FF7B72?style=flat-square&labelColor=1D1B20)](#cpu--gpu-frequency-tables)
+[![CMA](https://img.shields.io/badge/CMA-192_MB_ready-FF7B72?style=flat-square&labelColor=1D1B20)](#recommended-u-boot-cma-bump-64m---192m)
+[![SchedTune](https://img.shields.io/badge/EAS-SCHED__TUNE-FF7B72?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+
+<!-- Hardware Fixes -->
+[![EPHY](https://img.shields.io/badge/AC300_EPHY-0x1fb7_%2B_eFuse-73DC91?style=flat-square&labelColor=1D1B20)](#hardware-fixes-under-the-hood)
+[![GMAC](https://img.shields.io/badge/sunxi--gmac-MDIO_rescan-73DC91?style=flat-square&labelColor=1D1B20)](#hardware-fixes-under-the-hood)
+[![HDMI](https://img.shields.io/badge/HDMI-1080p60_bad--EDID_fallback-73DC91?style=flat-square&labelColor=1D1B20)](#hardware-fixes-under-the-hood)
+[![PowerRail](https://img.shields.io/badge/dldo1_3.3V-safe_reboot-73DC91?style=flat-square&labelColor=1D1B20)](#hardware-fixes-under-the-hood)
+[![Gamepad](https://img.shields.io/badge/xpad-1000Hz_defuzz-73DC91?style=flat-square&labelColor=1D1B20)](#stock-vs-x96q-lobotomy)
+[![IR](https://img.shields.io/badge/IR_RX-%2Fdev%2Flirc0-73DC91?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+
+<!-- Networking, Wi-Fi & Crypto -->
+[![BBR](https://img.shields.io/badge/TCP-BBR_%2B_FQ__CODEL-6C9BCF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+[![TPROXY](https://img.shields.io/badge/netfilter-TPROXY_%2F_IP__SET-6C9BCF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+[![NFT](https://img.shields.io/badge/firewall-NF__TABLES_%2F_TTL-6C9BCF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+[![Crypto](https://img.shields.io/badge/ARM64_CE-AES_%2F_SHA2_%2F_GHASH_%2F_CRC32-6C9BCF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+[![ChaCha](https://img.shields.io/badge/cipher-ChaCha20__NEON-6C9BCF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+[![RTL8821AU](https://img.shields.io/badge/Wi--Fi-8821au_(Monitor%2FAP)-6C9BCF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+[![RTL88x2BU](https://img.shields.io/badge/Wi--Fi-88x2bu_%2F_8821cu-6C9BCF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+[![InTreeWifi](https://img.shields.io/badge/Wi--Fi-ath9k_%2F_rt2800_%2F_mt7601u_%2F_brcmfmac-6C9BCF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+[![USB_GbE](https://img.shields.io/badge/USB_GbE-AX88179_%2F_RTL8152-6C9BCF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+[![Bluetooth](https://img.shields.io/badge/Bluetooth-btusb_%2F_RFCOMM_%2F_HIDP_%2F_6LoWPAN-6C9BCF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+
+<!-- RF, Pentest & Peripherals -->
+[![BadUSB](https://img.shields.io/badge/USB_Gadget-ConfigFS_HID_(BadUSB)-D2A8FF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+[![SDR](https://img.shields.io/badge/SDR-RTL--SDR_%2F_HackRF_%2F_Airspy-D2A8FF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+[![NFC](https://img.shields.io/badge/NFC-PN533_%2F_Port100_%2F_NFCMRVL-D2A8FF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+[![CAN](https://img.shields.io/badge/CAN_Bus-slcan_%2F_gs__usb_%2F_peak__usb_%2F_vcan-D2A8FF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+[![iButton](https://img.shields.io/badge/1--Wire-DS2490_%2F_DS2482_%2F_iButton-D2A8FF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+[![Zigbee](https://img.shields.io/badge/IEEE_802.15.4-atusb_%2F_cc2520_%2F_mrf24j40-D2A8FF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+[![USBSerial](https://img.shields.io/badge/USB--Serial-CP210x_%2F_FTDI_%2F_CH341_%2F_PL2303-D2A8FF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+[![USBAudio](https://img.shields.io/badge/USB-Audio_%2F_UVC_%2F_UAS-D2A8FF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+
+<!-- Filesystems, Block & Containers -->
+[![exFAT](https://img.shields.io/badge/FS-exFAT_%2F_NTFS_%2F_F2FS-A5D6FF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+[![BTRFS](https://img.shields.io/badge/FS-BTRFS_%2F_XFS_%2F_HFS%2B-A5D6FF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+[![NetFS](https://img.shields.io/badge/NetFS-CIFS_SMB3_%2F_NFSv4-A5D6FF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+[![Overlay](https://img.shields.io/badge/FS-OverlayFS_%2F_SquashFS-A5D6FF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+[![Block](https://img.shields.io/badge/Block-USB%2FIP_%2F_NBD_%2F_iSCSI-A5D6FF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+[![Docker](https://img.shields.io/badge/Containers-Docker_%2F_LXC_%2F_cgroups-A5D6FF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+[![Binfmt](https://img.shields.io/badge/exec-binfmt__misc-A5D6FF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+[![Modules](https://img.shields.io/badge/loadable_.ko-128%2B_modules-A5D6FF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
 
 Full-featured custom Linux `4.9.170` (`arm64`) kernel for **Allwinner H313 (`sun50iw9p1`)** Android 10 TV boxes. Built and verified on **X96Q / ATOM-216AL** (2/16 GB, `slimBOXtv` + Magisk) while preserving the exact stock `4.9.170` vermagic so vendor modules (`mali_kbase.ko`, `xr819`, etc.) load cleanly alongside newly compiled drivers.
 
