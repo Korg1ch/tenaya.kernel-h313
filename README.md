@@ -14,7 +14,7 @@
 [![toolchain](https://img.shields.io/badge/toolchain-AOSP_GCC_4.9-6C9BCF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
 [![KCFLAGS](https://img.shields.io/badge/KCFLAGS--mcpu%3Dcortex-a53-6C9BCF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
 [![license](https://img.shields.io/badge/license-MIT_%2F_GPL--2.0-CCC2DC?style=flat-square&labelColor=1D1B20)](LICENSE)
-[![modules](https://img.shields.io/badge/modules-482_loadable_.ko-A5D6FF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
+[![modules](https://img.shields.io/badge/modules-518_loadable_.ko-A5D6FF?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
 [![KVM](https://img.shields.io/badge/KVM-arm64_EL2_ready-FF7B72?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
 [![CPU_OPP](https://img.shields.io/badge/CPU_OPP-312--1512_MHz-FF7B72?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
 [![boot_gov](https://img.shields.io/badge/boot_gov-performance_1344MHz-FF7B72?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
