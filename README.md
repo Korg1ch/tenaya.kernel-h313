@@ -28,10 +28,6 @@
 [![EAS](https://img.shields.io/badge/EAS-SCHED__TUNE-FF7B72?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
 [![eBPF](https://img.shields.io/badge/eBPF-BPF__SYSCALL-FF7B72?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
 [![eBPF_JIT](https://img.shields.io/badge/eBPF_JIT-arm64_JIT-FF7B72?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
-[![tracing](https://img.shields.io/badge/tracing-KPROBES-FF7B72?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
-[![tracing](https://img.shields.io/badge/tracing-FTRACE-FF7B72?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
-[![tracing](https://img.shields.io/badge/tracing-FUNCTION__GRAPH-FF7B72?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
-[![tracing](https://img.shields.io/badge/tracing-DYNAMIC__FTRACE-FF7B72?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
 [![AC300_EPHY](https://img.shields.io/badge/AC300_EPHY-0x1fb7_%2B_eFuse-73DC91?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
 [![sunxi--gmac](https://img.shields.io/badge/sunxi--gmac-MDIO_rescan-73DC91?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
 [![HDMI](https://img.shields.io/badge/HDMI-1080p60_bad--EDID-73DC91?style=flat-square&labelColor=1D1B20)](#driver--subsystem-matrix)
@@ -242,7 +238,7 @@ Unlocked steps: `312 / 408 / 504 / 540 / 576 / 600 / 648 / 700 MHz`, devfreq pol
 | **Storage, Encryption & FS** | `LUKS dm-crypt`, `dm-thin`/`dm-cache`/`dm-snapshot`, `MD RAID-0/1/10/456`, SCSI tape (`st`), optical CD/DVD (`sr`/`sg`), `exfat.ko`, `NTFS`, `BTRFS`, `XFS`, `HFS+`, `F2FS`, `CIFS/SMB3`, `NFSv4`, `OverlayFS`, `SquashFS`, `ISO9660`/`UDF`, `JFS`/`ReiserFS`/`NILFS2`/`9P`/`Ceph`/`GFS2`/`AFFS`/`BeFS`/`QNX4`/`QNX6`/`UFS`/`ADFS`, `USB/IP`, `NBD`, `iSCSI` |
 | **Lab, Displays & Sensors** | `USB-TMC` oscilloscopes (Rigol/Tektronix/Keysight), `DisplayLink` (`fb_udl`), SPI TFT/OLED (`ILI9341`/`ST7735R`/`ST7789V`/`SSD1306`/`SSD1331`/`SSD1351`/`HX8357D`/`PCD8544` Nokia 5110), `HD44780` 16x2 LCD, `IIO` (`BMP280`/`DHT11`/`MPU6050`/`INA2XX`/`ADS1015`/`BH1750`/`MAX30100` + `HID Sensor Hub`) |
 | **Tablets, Touch & HID** | `Wacom`, `Wii Remote`, `Corsair`, `Roccat`, `PicoLCD`, `Apple`/`MagicMouse`, `Multitouch`, `USB Touchscreens` (eGalax/Elo/3M), `joydev`, `gameport` |
-| **Enterprise Net, Tracing & KVM** | `VRF` (`L3_MASTER`), `MACsec` (802.1AE), `HSR` rings, `Team`/`LACP`, `NLMON`, `KVM` (EL2 ready), `eBPF` (`BPF_SYSCALL` + ARM64 JIT), `Kprobes`, `Ftrace` (`function_graph` + `dynamic_ftrace`), `TPM` (`I2C Infineon/Nuvoton`), `HW_RANDOM`, `i2c-dev`, `spidev` |
+| **Enterprise Net, eBPF & KVM** | `VRF` (`L3_MASTER`), `MACsec` (802.1AE), `HSR` rings, `Team`/`LACP`, `NLMON`, `KVM` (EL2 ready), `eBPF` (`BPF_SYSCALL` + ARM64 JIT), `TPM` (`I2C Infineon/Nuvoton`), `HW_RANDOM`, `i2c-dev`, `spidev` |
 | **Containers & Virtualization** | Full Docker/K8s/LXC cgroups (`pids`/`hugetlb`/`perf`/`net_prio`/`net_cls`/`memcg_swap`/`blkio_throttling`), namespaces, `IP_VS` (kube-proxy), `VXLAN`/`GENEVE`/`IPVLAN`/`MACVLAN`, `bridge VLAN filtering`, `SECCOMP`, `CRIU` (`CHECKPOINT_RESTORE`), `binfmt_misc`, `ZRAM` (`LZ4`) |
 
 ---
