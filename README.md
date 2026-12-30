@@ -209,10 +209,10 @@ Extended OPPs are injected inside `drivers/cpufreq/cpufreq-dt.c` **after** `dev_
 
 | Frequency | Voltage | Notes |
 |---|---|---|
-| `312 MHz` | `880 mV` | Added underclock for cool idle |
+| `312 MHz` | `850 mV` | Undervolted underclock (-30 mV) for cool idle |
 | `480 – 1344 MHz` | Stock eFuse OPP | Default boot ceiling (`1344 MHz @ 1.12V`) |
-| `1416 MHz` | `1150 mV` | Added mild OC (H616 silicon clock) |
-| `1512 MHz` | `1180 mV` | Added OC (within `axp1530-dcdc2` `1.54V` limit) |
+| `1416 MHz` | `1120 mV` | Undervolted OC (-30 mV, stock 1344 MHz voltage) |
+| `1512 MHz` | `1160 mV` | Undervolted OC (-20 mV, within `axp1530-dcdc2` `1.54V` limit) |
 
 ### GPU (Mali-G31 MP2, `mali_kbase_devfreq.c`)
 

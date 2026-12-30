@@ -205,10 +205,10 @@ def patch_cpu_gpu_opp():
 \t}"""
             add = anchor + """
 
-\t/* H313 extended CPU OPP steps: underclock 312 MHz + safe OC 1416/1512 MHz */
-\tdev_pm_opp_add(cpu_dev, 312000000UL, 880000UL);
-\tdev_pm_opp_add(cpu_dev, 1416000000UL, 1150000UL);
-\tdev_pm_opp_add(cpu_dev, 1512000000UL, 1180000UL);"""
+\t/* H313 extended CPU OPP steps: mild undervolt (-20..-30mV) + 312 MHz idle + 1416/1512 MHz OC */
+\tdev_pm_opp_add(cpu_dev, 312000000UL, 850000UL);
+\tdev_pm_opp_add(cpu_dev, 1416000000UL, 1120000UL);
+\tdev_pm_opp_add(cpu_dev, 1512000000UL, 1160000UL);"""
             if anchor in s1:
                 s1 = s1.replace(anchor, add, 1)
                 cap_anchor = """\tret = cpufreq_table_validate_and_show(policy, freq_table);
