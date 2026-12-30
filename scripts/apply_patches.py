@@ -127,10 +127,16 @@ def patch_revert_orangepi_linux_hacks():
     p_psci = os.path.join(KDIR, "drivers/firmware/psci.c")
     if os.path.exists(p_psci):
         src = open(p_psci, "r", encoding="utf-8", errors="ignore").read()
+        changed = False
         if "//pm_power_off = psci_sys_poweroff;" in src:
             src = src.replace("//pm_power_off = psci_sys_poweroff;", "pm_power_off = psci_sys_poweroff;")
+            changed = True
+        if "\tarm_pm_restart = psci_sys_reset;" in src:
+            src = src.replace("\tarm_pm_restart = psci_sys_reset;", "\t/* arm_pm_restart = psci_sys_reset; — let sunxi_wdt_restart handle H313 reboot */")
+            changed = True
+        if changed:
             open(p_psci, "w", encoding="utf-8").write(src)
-            print("[OK] Restored pm_power_off = psci_sys_poweroff in psci.c")
+            print("[OK] Patched psci.c: restored pm_power_off, delegated reboot to sunxi_wdt_restart")
 
     p_fb = os.path.join(KDIR, "drivers/video/fbdev/sunxi/disp2/disp/dev_fb.c")
     if os.path.exists(p_fb):
